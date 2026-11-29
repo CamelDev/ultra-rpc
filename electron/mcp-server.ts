@@ -411,7 +411,7 @@ function createMcpServerInstance(): McpServer {
       query: z.string().describe("The GraphQL query string."),
       variables: z.string().optional().describe("The GraphQL variables (JSON string)."),
       operationName: z.string().optional().describe("The operation name to execute."),
-      headers: z.record(z.string()).optional().describe("Optional headers as key-value pairs."),
+      headers: z.record(z.string(), z.string()).optional().describe("Optional headers as key-value pairs."),
       parentId: z.string().optional().describe("Optional: Target folder ID."),
     },
     async ({ collectionId, name, url, query, variables, operationName, headers, parentId }) => {

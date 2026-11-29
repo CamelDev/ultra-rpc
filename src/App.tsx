@@ -132,6 +132,76 @@ const App: React.FC = () => {
   const [confirmDelete, setConfirmDelete] = useState<{ type: 'collection' | 'request' | 'folder' | 'environment' | 'flow', id: string, name: string, collectionId?: string } | null>(null)
   const [deleteCollectionFiles, setDeleteCollectionFiles] = useState(false)
   const [showSettingsPopup, setShowSettingsPopup] = useState(false)
+  const settingsPopupRef = useRef<HTMLDivElement | null>(null)
+  const settingsButtonRef = useRef<HTMLButtonElement | null>(null)
+  const settingsCloseTimerRef = useRef<number | null>(null)
+
+  const clearSettingsCloseTimer = useCallback(() => {
+    if (settingsCloseTimerRef.current !== null) {
+      window.clearTimeout(settingsCloseTimerRef.current)
+      settingsCloseTimerRef.current = null
+    }
+  }, [])
+
+  const scheduleSettingsClose = useCallback(() => {
+    clearSettingsCloseTimer()
+    settingsCloseTimerRef.current = window.setTimeout(() => {
+      const activeEl = document.activeElement
+      if (
+        activeEl &&
+        activeEl.tagName === 'INPUT' &&
+        settingsPopupRef.current?.contains(activeEl)
+      ) {
+        return
+      }
+      setShowSettingsPopup(false)
+    }, 250)
+  }, [clearSettingsCloseTimer])
+
+  useEffect(() => {
+    if (!showSettingsPopup) {
+      clearSettingsCloseTimer()
+      return
+    }
+
+    const isInsideSettings = (target: EventTarget | null) => {
+      if (!(target instanceof Node)) return false
+      return (
+        Boolean(settingsPopupRef.current?.contains(target)) ||
+        Boolean(settingsButtonRef.current?.contains(target))
+      )
+    }
+
+    const handlePointerDownOutside = (e: MouseEvent) => {
+      if (!isInsideSettings(e.target)) {
+        clearSettingsCloseTimer()
+        setShowSettingsPopup(false)
+      }
+    }
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (!isInsideSettings(e.target)) {
+        clearSettingsCloseTimer()
+        setShowSettingsPopup(false)
+      }
+    }
+
+    const handleWindowBlur = () => {
+      clearSettingsCloseTimer()
+      setShowSettingsPopup(false)
+    }
+
+    document.addEventListener('mousedown', handlePointerDownOutside)
+    document.addEventListener('focusin', handleFocusIn)
+    window.addEventListener('blur', handleWindowBlur)
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDownOutside)
+      document.removeEventListener('focusin', handleFocusIn)
+      window.removeEventListener('blur', handleWindowBlur)
+      clearSettingsCloseTimer()
+    }
+  }, [showSettingsPopup, clearSettingsCloseTimer])
   const [showAboutModal, setShowAboutModal] = useState(false)
   const [showAiInfoModal, setShowAiInfoModal] = useState(false)
 
@@ -2445,9 +2515,17 @@ const App: React.FC = () => {
           </button>
 
           <button
+            ref={settingsButtonRef}
             className={`btn-ghost ${showSettingsPopup ? 'env-toggle-active' : ''}`}
             style={{ padding: '6px' }}
-            onClick={() => setShowSettingsPopup(!showSettingsPopup)}
+            onClick={() => {
+              clearSettingsCloseTimer()
+              setShowSettingsPopup(!showSettingsPopup)
+            }}
+            onMouseEnter={clearSettingsCloseTimer}
+            onMouseLeave={() => {
+              if (showSettingsPopup) scheduleSettingsClose()
+            }}
             data-tooltip="Settings"
             data-tooltip-pos="right"
           >
@@ -2515,7 +2593,13 @@ const App: React.FC = () => {
 
 
           {showSettingsPopup && (
-            <div className="settings-popup glass fade-in" style={{ top: '50px', bottom: 'auto' }}>
+            <div
+              ref={settingsPopupRef}
+              className="settings-popup fade-in"
+              style={{ top: '50px', bottom: 'auto' }}
+              onMouseEnter={clearSettingsCloseTimer}
+              onMouseLeave={scheduleSettingsClose}
+            >
               <div className="settings-popup-header">Global Settings</div>
               <div className="settings-row">
                 <span className="settings-label">Theme</span>

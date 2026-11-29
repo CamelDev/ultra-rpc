@@ -1182,6 +1182,8 @@ input:focus, select:focus, textarea:focus {
   padding: 12px;
   z-index: 1000;
   border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
 }
 
