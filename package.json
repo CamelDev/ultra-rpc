@@ -4,7 +4,7 @@
   "private": true,
   "version": "1.3.1",
   "description": "A lightweight API client for REST and gRPC — like Postman, but with native gRPC support, server reflection, and file-based collections.",
-  "author": "UltraRPC",
+  "author": "InTheLoop.pro",
   "main": "dist-electron/main.js",
   "type": "module",
   "scripts": {
